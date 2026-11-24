@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# URL Shortener
 
-## Getting Started
+A small Next.js app that turns long links into short ones, with optional custom aliases, stored in Postgres.
 
-First, run the development server:
+## Features
+
+- Paste a long URL and get a short link back.
+- Random 6-character short codes, made with `nanoid`.
+- Optional custom alias. Only letters, numbers, `-` and `_` are allowed.
+- Live alias check while you type (debounced, 3+ characters). The field shows if the alias is free or taken.
+- Basic URL validation before saving.
+- One-click copy of the short link to the clipboard.
+- Visiting `/<shortcode>` redirects to the original URL. Unknown codes show a "Short URL not found" page.
+- Server Actions handle create, lookup and availability checks. There is no separate API server.
+- A setup route (`/api/setup`) creates the `urls` table if it does not exist.
+- Animated card UI built with Framer Motion and shadcn/ui-style components.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) 16 (App Router, Server Actions)
+- React 19 and TypeScript
+- Tailwind CSS 4 and `tw-animate-css`
+- shadcn/ui-style components on Radix UI (`@radix-ui/react-label`, `@radix-ui/react-slot`)
+- `class-variance-authority`, `clsx`, `tailwind-merge`
+- Framer Motion
+- Lucide icons
+- `@vercel/postgres` for the database
+- `nanoid` for short codes
+- ESLint 9 with `eslint-config-next`
+
+## Getting started
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Sakebul-islam/url-shortener.git
+cd url-shortener
+npm install
+```
+
+### 2. Environment variables
+
+The app uses `@vercel/postgres`, which reads its connection string from the environment.
+Create a `.env.local` file with:
+
+```bash
+POSTGRES_URL=
+```
+
+If you link a Vercel Postgres database to the project, Vercel adds this variable for you.
+
+### 3. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Create the table
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Visit [http://localhost:3000/api/setup](http://localhost:3000/api/setup) once. It creates this table:
 
-## Learn More
+| Column         | Type                     |
+| -------------- | ------------------------ |
+| `id`           | `SERIAL` primary key     |
+| `original_url` | `TEXT`, required         |
+| `short_code`   | `TEXT`, required, unique |
+| `created_at`   | timestamp with time zone |
 
-To learn more about Next.js, take a look at the following resources:
+### Other scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build   # production build
+npm run start   # start the production server
+npm run lint    # run ESLint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+url-shortener/
+├── app/
+│   ├── [shortcode]/page.tsx   # redirect page for short links
+│   ├── api/setup/route.ts     # creates the urls table
+│   ├── actions.ts             # server actions: create, lookup, availability
+│   ├── layout.tsx
+│   └── page.tsx               # home page with the form
+├── components/
+│   ├── ui/                    # button, card, input, label, alert, skeleton
+│   └── url-shortener-form.tsx # main form component
+├── lib/
+│   ├── db.ts                  # table creation SQL
+│   └── utils.ts               # cn() helper
+└── public/
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Author
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by [Sakebul Islam](https://sakebul.com) · [LinkedIn](https://www.linkedin.com/in/sakebul-islam)
